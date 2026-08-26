@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <!-- 
+    Palette: Vibrant Indigo & Tech Cyan
+    Primary: #4f46e5 (Indigo-600), Accent: #06b6d4 (Cyan-500), Dark: #0f172a (Slate-900), Light: #f8fafc (Slate-50)
+    Plan: Single-page infographic SPA explaining TCP/IP layers, HTTP/FTP/SMTP, TCP/UDP comparison, IPv4/IPv6, Ethernet/Wi-Fi, JSON placement, PDU transmutations, step-by-step encapsulation, and Hardware vs Software orchestration.
+    Confirmation: NEITHER Mermaid JS NOR SVG were used anywhere in this output. All icons use Unicode and CSS shapes.
+    -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arquitetura e Engenharia do Modelo TCP/IP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 380px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        .pulse-border {
+            animation: pulse-border 2s infinite;
+        }
+        @keyframes pulse-border {
+            0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(79, 70, 229, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white">
+
+    <header class="sticky top-0 z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center space-x-3">
+                <span class="text-2xl font-black bg-gradient-to-r from-indigo-400 via-cyan-400 to-emerald-400 bg-clip-text text-transparent">
+                    TCP/IP Architecture
+                </span>
+                <span class="text-xs font-semibold px-2.5 py-1 bg-indigo-950 text-indigo-300 border border-indigo-700 rounded-full">
+                    Engenharia de Redes
+                </span>
+            </div>
+            <nav class="hidden md:flex items-center space-x-6 text-sm font-medium text-slate-300">
+                <a href="#overview" class="hover:text-cyan-400 transition">Visão Geral</a>
+                <a href="#layers" class="hover:text-cyan-400 transition">As 4 Camadas</a>
+                <a href="#json-flow" class="hover:text-cyan-400 transition">Onde entra o JSON?</a>
+                <a href="#pdu-encapsulation" class="hover:text-cyan-400 transition">Encapsulamento PDU</a>
+                <a href="#hardware-software" class="hover:text-cyan-400 transition">Hardware vs Software</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8 space-y-12">
+
+        <section class="text-center space-y-4 py-8 bg-gradient-to-b from-indigo-950/40 via-slate-900 to-slate-900 rounded-3xl border border-indigo-900/40 p-6 md:p-10">
+            <h1 class="text-3xl md:text-5xl font-black text-white tracking-tight leading-tight">
+                Arquitetura & Engenharia do <span class="bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">Modelo TCP/IP</span>
+            </h1>
+            <p class="max-w-3xl mx-auto text-slate-300 text-base md:text-lg leading-relaxed">
+                Um guia infográfico e interativo sobre a transmissão de dados, transmutações de PDUs, separação entre software e hardware e o ecossistema de protocolos que sustentam a Internet global.
+            </p>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8 pt-6 border-t border-slate-800 text-left">
+                <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700/50">
+                    <div class="text-xs text-indigo-400 font-bold uppercase tracking-wider">Estrutura</div>
+                    <div class="text-2xl font-extrabold text-white mt-1">4 Camadas</div>
+                    <div class="text-xs text-slate-400 mt-1">Abstração simplificada em relação às 7 camadas OSI</div>
+                </div>
+                <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700/50">
+                    <div class="text-xs text-cyan-400 font-bold uppercase tracking-wider">Metamorfose PDU</div>
+                    <div class="text-2xl font-extrabold text-white mt-1">4 Estágios</div>
+                    <div class="text-xs text-slate-400 mt-1">Dado &#8594; Segmento &#8594; Pacote &#8594; Quadro</div>
+                </div>
+                <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700/50">
+                    <div class="text-xs text-emerald-400 font-bold uppercase tracking-wider">Transporte</div>
+                    <div class="text-2xl font-extrabold text-white mt-1">TCP vs UDP</div>
+                    <div class="text-xs text-slate-400 mt-1">Confiabilidade x Velocidade e Latência Ótima</div>
+                </div>
+                <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700/50">
+                    <div class="text-xs text-amber-400 font-bold uppercase tracking-wider">Endereçamento</div>
+                    <div class="text-2xl font-extrabold text-white mt-1">32 vs 128 Bits</div>
+                    <div class="text-xs text-slate-400 mt-1">Transição do IPv4 para a escalabilidade IPv6</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="overview" class="space-y-6">
+            <div class="border-l-4 border-indigo-500 pl-4">
+                <h2 class="text-2xl md:text-3xl font-bold text-white">1. Visão Geral: Modelo TCP/IP vs Modelo OSI</h2>
+                <p class="text-slate-400 text-sm md:text-base mt-1">
+                    O modelo TCP/IP adota uma abordagem pragmática de 4 camadas, consolidando as funções abstratas de apresentação e sessão na própria aplicação.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                <div class="bg-slate-800/80 rounded-2xl p-6 border border-slate-700 space-y-4">
+                    <h3 class="text-xl font-bold text-indigo-300">Equivalência de Camadas</h3>
+                    <p class="text-sm text-slate-300">
+                        Clique em cada camada do TCP/IP para visualizar como ela se mapeia no modelo teórico OSI de 7 camadas:
+                    </p>
+
+                    <div class="space-y-3">
+                        <button onclick="highlightLayer('app')" id="btn-app" class="w-full text-left p-4 rounded-xl bg-indigo-900/50 border border-indigo-500/50 hover:bg-indigo-900/80 transition flex justify-between items-center">
+                            <div>
+                                <span class="font-bold text-indigo-300 block">4. Camada de Aplicação</span>
+                                <span class="text-xs text-slate-400">HTTP, FTP, SMTP, DNS, SSH (JSON como Payload)</span>
+                            </div>
+                            <span class="text-xs font-mono px-2 py-1 bg-indigo-950 text-indigo-200 rounded">OSI 5, 6, 7</span>
+                        </button>
+
+                        <button onclick="highlightLayer('trans')" id="btn-trans" class="w-full text-left p-4 rounded-xl bg-slate-900/80 border border-slate-700 hover:bg-slate-800 transition flex justify-between items-center">
+                            <div>
+                                <span class="font-bold text-cyan-300 block">3. Camada de Transporte</span>
+                                <span class="text-xs text-slate-400">TCP (Orientado à Conexão) e UDP (Sem Conexão)</span>
+                            </div>
+                            <span class="text-xs font-mono px-2 py-1 bg-slate-950 text-cyan-200 rounded">OSI 4</span>
+                        </button>
+
+                        <button onclick="highlightLayer('net')" id="btn-net" class="w-full text-left p-4 rounded-xl bg-slate-900/80 border border-slate-700 hover:bg-slate-800 transition flex justify-between items-center">
+                            <div>
+                                <span class="font-bold text-emerald-300 block">2. Camada de Internet</span>
+                                <span class="text-xs text-slate-400">IPv4, IPv6, ICMP, IPsec (Roteamento Global)</span>
+                            </div>
+                            <span class="text-xs font-mono px-2 py-1 bg-slate-950 text-emerald-200 rounded">OSI 3</span>
+                        </button>
+
+                        <button onclick="highlightLayer('acc')" id="btn-acc" class="w-full text-left p-4 rounded-xl bg-slate-900/80 border border-slate-700 hover:bg-slate-800 transition flex justify-between items-center">
+                            <div>
+                                <span class="font-bold text-amber-300 block">1. Camada de Acesso à Rede</span>
+                                <span class="text-xs text-slate-400">Ethernet (802.3), Wi-Fi (802.11), MAC, Meio Físico</span>
+                            </div>
+                            <span class="text-xs font-mono px-2 py-1 bg-slate-950 text-amber-200 rounded">OSI 1, 2</span>
+                        </button>
+                    </div>
+
+                    <div id="layer-explanation-box" class="p-4 bg-slate-900/90 rounded-xl border border-indigo-500/30 text-xs text-slate-300 leading-relaxed">
+                        Selecione uma camada acima para examinar sua função arquitetural e mapeamento de equivalência.
+                    </div>
+                </div>
+
+                <div class="bg-slate-800/80 rounded-2xl p-6 border border-slate-700 space-y-4">
+                    <h3 class="text-xl font-bold text-indigo-300">Sobrecarga de Cabeçalhos (Overhead)</h3>
+                    <p class="text-sm text-slate-400">
+                        Este gráfico demonstra o tamanho médio dos metadados anexados por cada camada para transporte seguro e roteável dos dados brutos:
+                    </p>
+                    <div class="chart-container">
+                        <canvas id="overheadChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="layers" class="space-y-8">
+            <div class="border-l-4 border-cyan-500 pl-4">
+                <h2 class="text-2xl md:text-3xl font-bold text-white">2. As 4 Camadas e Seus Protocolos Mestre</h2>
+                <p class="text-slate-400 text-sm md:text-base mt-1">
+                    Análise técnica dos protocolos de cada nível da pilha TCP/IP e suas respectivas características operacionais.
+                </p>
+            </div>
+
+            <div class="space-y-6">
+                <div class="bg-slate-800/60 rounded-2xl p-6 border border-indigo-900/50 space-y-4">
+                    <div class="flex items-center space-x-3">
+                        <span class="p-2 bg-indigo-900/80 text-indigo-300 rounded-lg font-bold text-sm">Camada 4</span>
+                        <h3 class="text-xl font-bold text-white">Camada de Aplicação: HTTP, FTP e SMTP</h3>
+                    </div>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Esta camada provê as interfaces diretas para os programas de software. Ela abstrai a sintaxe, a semântica e a formatação da mensagem que trafega na rede.
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700 space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-indigo-400">HTTP / HTTPS</span>
+                                <span class="text-xs bg-indigo-950 text-indigo-300 px-2 py-0.5 rounded">Porta 80 / 443</span>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                Protocolo sem estado (<em>stateless</em>) baseado no modelo Cliente-Servidor. Cada requisição (GET, POST, PUT) é interpretada de forma independente.
+                            </p>
+                        </div>
+                        <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700 space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-cyan-400">FTP</span>
+                                <span class="text-xs bg-cyan-950 text-cyan-300 px-2 py-0.5 rounded">Porta 20 / 21</span>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                Utiliza conexão dupla paralela: Porta 21 para comandos de controle persistentes e Porta 20 para o fluxo efêmero de arquivos de dados pesados.
+                            </p>
+                        </div>
+                        <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700 space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-emerald-400">SMTP</span>
+                                <span class="text-xs bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded">Porta 25 / 587</span>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                Responsável pelo roteamento de e-mails via mecanismo de <em>store and forward</em> (armazenamento e retransmissão em filas com resiliência).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-800/60 rounded-2xl p-6 border border-cyan-900/50 space-y-6">
+                    <div class="flex items-center space-x-3">
+                        <span class="p-2 bg-cyan-900/80 text-cyan-300 rounded-lg font-bold text-sm">Camada 3</span>
+                        <h3 class="text-xl font-bold text-white">Camada de Transporte: TCP vs UDP</h3>
+                    </div>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        A camada de transporte efetua a comunicação de ponta a ponta entre processos operando em portas lógicas (0 a 65535). A decisão entre TCP e UDP define a garantia de entrega versus o desempenho do sistema.
+                    </p>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+                        <div class="space-y-4">
+                            <div class="chart-container">
+                                <canvas id="tcpUdpChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-700 space-y-2">
+                                <h4 class="font-bold text-indigo-300 text-sm flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                                    O Ritual do Three-Way Handshake do TCP
+                                </h4>
+                                <div class="text-xs font-mono bg-slate-950 p-3 rounded text-slate-300 space-y-1">
+                                    <div class="text-indigo-400">1. Cliente &#8594; Servidor: [SYN] seq=x</div>
+                                    <div class="text-cyan-400">2. Servidor &#8594; Cliente: [SYN, ACK] seq=y, ack=x+1</div>
+                                    <div class="text-emerald-400">3. Cliente &#8594; Servidor: [ACK] ack=y+1</div>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-2">
+                                    Garante conexão ordenada, mas introduz latência extra e bloqueio de cabeça de fila (<em>Head-of-Line Blocking</em>).
+                                </p>
+                            </div>
+
+                            <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-700 space-y-2">
+                                <h4 class="font-bold text-cyan-300 text-sm flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-cyan-500"></span>
+                                    A Simplicidade Direta do UDP
+                                </h4>
+                                <p class="text-xs text-slate-300 leading-relaxed">
+                                    Apenas 8 bytes de cabeçalho fixo (Porta Origem, Porta Destino, Comprimento e Checksum). Não há negociação nem confirmação ACK. Ideal para voz sobre IP (VoIP), streaming ao vivo e jogos online.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-slate-800/60 rounded-2xl p-6 border border-emerald-900/50 space-y-4">
+                        <div class="flex items-center space-x-3">
+                            <span class="p-2 bg-emerald-900/80 text-emerald-300 rounded-lg font-bold text-sm">Camada 2</span>
+                            <h3 class="text-lg font-bold text-white">Camada de Internet: IPv4 vs IPv6</h3>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Fornece o endereçamento lógico e o roteamento global entre redes distintas.
+                        </p>
+                        <div class="space-y-3 text-xs">
+                            <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                <div class="font-bold text-emerald-400">IPv4 (32 Bits)</div>
+                                <div class="text-slate-400 mt-1">
+                                    Limitado a ~4,29 bilhões de endereços. Exige máscaras de sub-rede, CIDR e técnica de Subnetting. Emprega mensagens ruidosas de <em>Broadcast</em>.
+                                </div>
+                            </div>
+                            <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                <div class="font-bold text-cyan-400">IPv6 (128 Bits)</div>
+                                <div class="text-slate-400 mt-1">
+                                    Suporta 3,4 &#215; 10<sup>38</sup> endereços. Elimina a necessidade de NAT, extirpa o Broadcast (substituindo por <em>Multicast</em> refinado) e simplifica os cabeçalhos.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-800/60 rounded-2xl p-6 border border-amber-900/50 space-y-4">
+                        <div class="flex items-center space-x-3">
+                            <span class="p-2 bg-amber-900/80 text-amber-300 rounded-lg font-bold text-sm">Camada 1</span>
+                            <h3 class="text-lg font-bold text-white">Acesso à Rede: Ethernet vs Wi-Fi</h3>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Lida com o enquadramento físico local e o acesso ao meio de transmissão.
+                        </p>
+                        <div class="space-y-3 text-xs">
+                            <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                <div class="font-bold text-amber-400">Ethernet (IEEE 802.3)</div>
+                                <div class="text-slate-400 mt-1">
+                                    Utiliza endereços físicos MAC de 48 bits. Historicamente usava <strong>CSMA/CD</strong> para detectar colisões em meios compartilhados; atualmente opera Full-Duplex via Switches.
+                                </div>
+                            </div>
+                            <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                <div class="font-bold text-amber-300">Wireless LAN (IEEE 802.11)</div>
+                                <div class="text-slate-400 mt-1">
+                                    Utiliza o algoritmo <strong>CSMA/CA</strong> para evitar colisões no ar antes da transmissão, utilizando quadros RTS/CTS devido ao problema do nó oculto.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="json-flow" class="bg-gradient-to-r from-indigo-950/80 via-slate-800 to-slate-900 rounded-3xl p-6 md:p-8 border border-indigo-700/50 space-y-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <span class="text-xs font-bold px-3 py-1 bg-indigo-900 text-indigo-300 rounded-full uppercase tracking-wider">Análise de Dúvida Técnica</span>
+                    <h2 class="text-2xl md:text-3xl font-black text-white mt-2">Onde o JSON entra na Pilha TCP/IP?</h2>
+                </div>
+                <div class="bg-indigo-900/50 px-4 py-2 rounded-xl border border-indigo-500/30 text-xs text-indigo-200">
+                    Posição: <strong>Camada 4 (Aplicação)</strong> &#8212; Payload de Texto
+                </div>
+            </div>
+
+            <p class="text-sm md:text-base text-slate-300 leading-relaxed">
+                O <strong>JSON (JavaScript Object Notation)</strong> não é um protocolo de rede nem possui funções de roteamento, controle de estado ou endereçamento. Ele é estritamente um <strong>formato de serialização de dados de texto simples</strong>.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-slate-900/90 p-5 rounded-2xl border border-slate-700 space-y-3">
+                    <div class="text-indigo-400 font-bold text-sm">1. Memória do Programa</div>
+                    <p class="text-xs text-slate-400">
+                        O código em user-space (Python, Node.js, Java) possui um objeto na memória RAM:
+                    </p>
+                    <div class="bg-slate-950 p-3 rounded-lg font-mono text-xs text-emerald-400 overflow-x-auto">
+                        { "user": "Ana", "id": 42 }
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/90 p-5 rounded-2xl border border-slate-700 space-y-3">
+                    <div class="text-cyan-400 font-bold text-sm">2. Serialização em String</div>
+                    <p class="text-xs text-slate-400">
+                        A aplicação converte o objeto em uma sequência contígua de bytes UTF-8 e insere no corpo (body) de um pedido HTTP POST:
+                    </p>
+                    <div class="bg-slate-950 p-3 rounded-lg font-mono text-xs text-cyan-300 overflow-x-auto">
+                        Content-Type: application/json<br>
+                        Payload: "{\"user\":\"Ana\"...}"
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/90 p-5 rounded-2xl border border-slate-700 space-y-3">
+                    <div class="text-amber-400 font-bold text-sm">3. Transporte Transparente</div>
+                    <p class="text-xs text-slate-400">
+                        As camadas inferiores (TCP, IP, Ethernet) tratam essa string JSON estritamente como uma sequência genérica de bytes, sem interpretar chaves ou valores.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="pdu-encapsulation" class="space-y-6">
+            <div class="border-l-4 border-indigo-500 pl-4">
+                <h2 class="text-2xl md:text-3xl font-bold text-white">3. A Dinâmica de Encapsulamento & PDUs</h2>
+                <p class="text-slate-400 text-sm md:text-base mt-1">
+                    Cada camada envolve a unidade de dados anterior com seu próprio cabeçalho contendo metadados essenciais.
+                </p>
+            </div>
+
+            <div class="bg-slate-800/80 rounded-2xl p-6 border border-slate-700 space-y-6">
+                <div class="flex flex-wrap justify-center gap-2 md:gap-4 text-xs font-bold text-center">
+                    <button onclick="setEncapsulationStep(0)" id="step-btn-0" class="px-4 py-2 rounded-xl bg-indigo-600 text-white transition">1. Dado / Mensagem</button>
+                    <button onclick="setEncapsulationStep(1)" id="step-btn-1" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-400 hover:bg-slate-700 transition">2. Segmento (TCP)</button>
+                    <button onclick="setEncapsulationStep(2)" id="step-btn-2" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-400 hover:bg-slate-700 transition">3. Pacote (IP)</button>
+                    <button onclick="setEncapsulationStep(3)" id="step-btn-3" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-400 hover:bg-slate-700 transition">4. Quadro (Frame)</button>
+                </div>
+
+                <div id="pdu-display-container" class="p-6 bg-slate-900 rounded-2xl border border-indigo-500/40 space-y-4">
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs text-slate-300">
+                        <thead class="bg-slate-900 text-slate-400 uppercase font-bold border-b border-slate-700">
+                            <tr>
+                                <th class="p-3">Camada TCP/IP</th>
+                                <th class="p-3">Nome da PDU</th>
+                                <th class="p-3">Metadados Adicionados (Headers)</th>
+                                <th class="p-3">Endereçamento Usado</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800">
+                            <tr class="hover:bg-slate-800/40">
+                                <td class="p-3 font-bold text-indigo-400">Aplicação</td>
+                                <td class="p-3 font-semibold text-white">Dado / Mensagem</td>
+                                <td class="p-3">Cabeçalho HTTP / FTP / SMTP, codificação, JSON body</td>
+                                <td class="p-3 text-slate-400">N/A (Identificador de Recursos URL)</td>
+                            </tr>
+                            <tr class="hover:bg-slate-800/40">
+                                <td class="p-3 font-bold text-cyan-400">Transporte</td>
+                                <td class="p-3 font-semibold text-white">Segmento (TCP) / Datagrama (UDP)</td>
+                                <td class="p-3">Portas de Origem e Destino, Números de Sequência, ACK, Sliding Window</td>
+                                <td class="p-3 text-slate-400">Portas Lógicas (0-65535)</td>
+                            </tr>
+                            <tr class="hover:bg-slate-800/40">
+                                <td class="p-3 font-bold text-emerald-400">Internet</td>
+                                <td class="p-3 font-semibold text-white">Pacote (IP Datagram)</td>
+                                <td class="p-3">IP de Origem, IP de Destino, TTL (Time to Live), Protocolo Superior</td>
+                                <td class="p-3 text-slate-400">Endereços IP Lógicos (v4/v6)</td>
+                            </tr>
+                            <tr class="hover:bg-slate-800/40">
+                                <td class="p-3 font-bold text-amber-400">Acesso à Rede</td>
+                                <td class="p-3 font-semibold text-white">Quadro (Frame)</td>
+                                <td class="p-3">MAC de Origem, MAC de Destino, Preamble, e Roda-pé CRC (Soma de Verificação)</td>
+                                <td class="p-3 text-slate-400">Endereço Físico MAC (48 Bits)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="hardware-software" class="space-y-6">
+            <div class="border-l-4 border-amber-500 pl-4">
+                <h2 class="text-2xl md:text-3xl font-bold text-white">4. Orquestração Sistêmica: Hardware vs Software</h2>
+                <p class="text-slate-400 text-sm md:text-base mt-1">
+                    Quem resolve o quê? A divisão clara de responsabilidades entre o Kernel do Sistema Operacional e os circuitos de silício.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-slate-800/60 rounded-2xl p-6 border border-indigo-900/50 space-y-4">
+                    <div class="flex items-center space-x-3">
+                        <span class="text-2xl">💻</span>
+                        <h3 class="text-xl font-bold text-indigo-300">O Domínio do Software</h3>
+                    </div>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Gerenciado pelo Sistema Operacional (Linux, Windows, macOS) e aplicações em user-space.
+                    </p>
+                    <ul class="space-y-2 text-xs text-slate-300">
+                        <li class="p-3 bg-slate-900 rounded-lg border border-slate-700">
+                            <strong class="text-white block">API de Sockets (User Space):</strong>
+                            Funções como <code>socket()</code>, <code>bind()</code> e <code>connect()</code> que permitem aos programas abrir canais de comunicação.
+                        </li>
+                        <li class="p-3 bg-slate-900 rounded-lg border border-slate-700">
+                            <strong class="text-white block">Pilha TCP/IP do Kernel:</strong>
+                            Executa o algoritmo de controle de congestionamento (Slow Start, CUBIC, BBR), gerencia a Janela Deslizante e formata cabeçalhos IP/TCP.
+                        </li>
+                        <li class="p-3 bg-slate-900 rounded-lg border border-slate-700">
+                            <strong class="text-white block">Ring-Buffers de Memória RAM:</strong>
+                            Filas temporárias na memória primária para evitar que surtos de tráfego afoguem a CPU do computador.
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-slate-800/60 rounded-2xl p-6 border border-cyan-900/50 space-y-4">
+                    <div class="flex items-center space-x-3">
+                        <span class="text-2xl">⚡</span>
+                        <h3 class="text-xl font-bold text-cyan-300">O Domínio do Hardware</h3>
+                    </div>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Gerenciado pela Placa de Rede (NIC), comutadores (Switches) e chips dedicados.
+                    </p>
+                    <ul class="space-y-2 text-xs text-slate-300">
+                        <li class="p-3 bg-slate-900 rounded-lg border border-slate-700">
+                            <strong class="text-white block">NIC e Gravador de Endereço MAC:</strong>
+                            O endereço MAC é gravado fisicamente na ROM/EEPROM da placa de rede de fábrica.
+                        </li>
+                        <li class="p-3 bg-slate-900 rounded-lg border border-slate-700">
+                            <strong class="text-white block">Hardware Offloading (ASICs):</strong>
+                            Mecanismos como <em>TCP Checksum Offload</em> transferem a verificação matemática pesada do processador principal diretamente para o chip da placa de rede.
+                        </li>
+                        <li class="p-3 bg-slate-900 rounded-lg border border-slate-700">
+                            <strong class="text-white block">Tabelas CAM em Switches:</strong>
+                            Switches utilizam memórias analíticas ultrarrápidas em hardware (CAM) para rotear quadros MAC em microssegundos sem usar software.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-slate-800 mt-16 py-8 text-center text-xs text-slate-500">
+        <p>Infográfico Técnico de Engenharia de Redes &#8212; Modelo TCP/IP & Architecture Overview</p>
+    </footer>
+
+    <script>
+        function formatChartLabels(labels) {
+            return labels.map(label => {
+                if (typeof label !== 'string' || label.length <= 16) return label;
+                const words = label.split(' ');
+                const lines = [];
+                let currentLine = '';
+                words.forEach(word => {
+                    if ((currentLine + ' ' + word).trim().length > 16) {
+                        if (currentLine) lines.push(currentLine.trim());
+                        currentLine = word;
+                    } else {
+                        currentLine = (currentLine + ' ' + word).trim();
+                    }
+                });
+                if (currentLine) lines.push(currentLine.trim());
+                return lines;
+            });
+        }
+
+        const tooltipConfig = {
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        title: function(tooltipItems) {
+                            const item = tooltipItems[0];
+                            let label = item.chart.data.labels[item.dataIndex];
+                            if (Array.isArray(label)) {
+                                return label.join(' ');
+                            } else {
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        };
+
+        const ctxOverhead = document.getElementById('overheadChart').getContext('2d');
+        new Chart(ctxOverhead, {
+            type: 'bar',
+            data: {
+                labels: formatChartLabels(['Acesso a Rede (Ethernet)', 'Internet (IPv4 Header)', 'Transporte (TCP Header)', 'Transporte (UDP Header)']),
+                datasets: [{
+                    label: 'Tamanho do Cabeçalho (Bytes)',
+                    data: [26, 20, 32, 8],
+                    backgroundColor: ['#f59e0b', '#10b981', '#6366f1', '#06b6d4'],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: tooltipConfig.plugins,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#334155' },
+                        ticks: { color: '#94a3b8' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#94a3b8' }
+                    }
+                }
+            }
+        });
+
+        const ctxTcpUdp = document.getElementById('tcpUdpChart').getContext('2d');
+        new Chart(ctxTcpUdp, {
+            type: 'radar',
+            data: {
+                labels: formatChartLabels(['Confiabilidade de Entrega', 'Velocidade Transmissao', 'Tamanho do Cabeçalho', 'Garantia de Ordenacao', 'Suporte a Broadcast']),
+                datasets: [
+                    {
+                        label: 'TCP',
+                        data: [100, 40, 90, 100, 0],
+                        borderColor: '#6366f1',
+                        backgroundColor: 'rgba(99, 102, 241, 0.2)',
+                        pointBackgroundColor: '#6366f1'
+                    },
+                    {
+                        label: 'UDP',
+                        data: [10, 100, 20, 0, 100],
+                        borderColor: '#06b6d4',
+                        backgroundColor: 'rgba(6, 182, 212, 0.2)',
+                        pointBackgroundColor: '#06b6d4'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: tooltipConfig.plugins,
+                scales: {
+                    r: {
+                        angleLines: { color: '#334155' },
+                        grid: { color: '#334155' },
+                        pointLabels: { color: '#cbd5e1', font: { size: 10 } },
+                        ticks: { display: false }
+                    }
+                }
+            }
+        });
+
+        const layerData = {
+            app: {
+                title: "Camada de Aplicação (TCP/IP)",
+                osi: "Equivale às Camadas 5 (Sessão), 6 (Apresentação) e 7 (Aplicação) do modelo OSI.",
+                details: "Interface direta com os programas do usuário. Define a semântica da informação. É aqui que os dados brutos ou serializações como JSON residem antes de serem passados para baixo."
+            },
+            trans: {
+                title: "Camada de Transporte (TCP/IP)",
+                osi: "Equivale estritamente à Camada 4 (Transporte) do modelo OSI.",
+                details: "Multiplexa as comunicações usando portas numéricas (0-65535). O TCP garante confiabilidade e reordenação com confirmações ACK; o UDP foca em máxima velocidade sem garantias."
+            },
+            net: {
+                title: "Camada de Internet (TCP/IP)",
+                osi: "Equivale à Camada 3 (Rede) do modelo OSI.",
+                details: "Define o endereçamento lógico global (endereços IP) e rota os pacotes através de múltiplos roteadores continentais até a rede de destino."
+            },
+            acc: {
+                title: "Camada de Acesso à Rede (TCP/IP)",
+                osi: "Equivale às Camadas 1 (Física) e 2 (Enlace) do modelo OSI.",
+                details: "Lida com os endereços físicos MAC, modulação de sinal elétrico/óptico/Wi-Fi e a criação de quadros com verificações de integridade CRC."
+            }
+        };
+
+        function highlightLayer(key) {
+            const data = layerData[key];
+            const box = document.getElementById('layer-explanation-box');
+            box.innerHTML = `<strong class="text-indigo-400 block mb-1 text-sm">${data.title}</strong><div class="text-xs text-cyan-300 mb-2 font-mono">${data.osi}</div><p class="text-xs text-slate-300 leading-relaxed">${data.details}</p>`;
+        }
+
+        const pduSteps = [
+            {
+                pdu: "Dado / Mensagem",
+                layer: "Camada 4 - Aplicação",
+                desc: "A aplicação gera o conteúdo legível ou serializado (ex: String JSON ou arquivo HTML).",
+                boxClass: "border-indigo-500 bg-indigo-950/40",
+                badgeClass: "bg-indigo-900 text-indigo-300",
+                visual: "[ Payload JSON: {\"user\":\"Ana\"} ]"
+            },
+            {
+                pdu: "Segmento (TCP) / Datagrama (UDP)",
+                layer: "Camada 3 - Transporte",
+                desc: "A camada de transporte divide o Dado em pedaços e anexa o cabeçalho TCP (Porta Origem: 49152, Porta Destino: 443, Seq=101).",
+                boxClass: "border-cyan-500 bg-cyan-950/40",
+                badgeClass: "bg-cyan-900 text-cyan-300",
+                visual: "[ Header TCP: SrcPort:49152, DstPort:443 ] + [ Payload JSON ]"
+            },
+            {
+                pdu: "Pacote (IP Datagram)",
+                layer: "Camada 2 - Internet",
+                desc: "A camada de Internet encapsula o Segmento com o cabeçalho IP contendo os endereços lógicos globais (IP Origem: 192.168.1.50, IP Destino: 93.184.216.34, TTL: 64).",
+                boxClass: "border-emerald-500 bg-emerald-950/40",
+                badgeClass: "bg-emerald-900 text-emerald-300",
+                visual: "[ Header IP: SrcIP:192.168.1.50, DstIP:93.184.216.34 ] + [ Header TCP ] + [ Payload JSON ]"
+            },
+            {
+                pdu: "Quadro (Frame)",
+                layer: "Camada 1 - Acesso à Rede",
+                desc: "A placa de rede envolve o Pacote com o cabeçalho Ethernet contendo os endereços MAC físicos e adiciona o Roda-pé CRC para checagem de erros elétricos.",
+                boxClass: "border-amber-500 bg-amber-950/40",
+                badgeClass: "bg-amber-900 text-amber-300",
+                visual: "[ MAC Header ] + [ Header IP ] + [ Header TCP ] + [ Payload JSON ] + [ Trailer CRC ]"
+            }
+        ];
+
+        function setEncapsulationStep(index) {
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`step-btn-${i}`);
+                if (i === index) {
+                    btn.className = "px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold transition";
+                } else {
+                    btn.className = "px-4 py-2 rounded-xl bg-slate-900 text-slate-400 hover:bg-slate-700 transition";
+                }
+            }
+
+            const step = pduSteps[index];
+            const container = document.getElementById('pdu-display-container');
+            container.className = `p-6 rounded-2xl border ${step.boxClass} space-y-3 transition-all`;
+            container.innerHTML = `
+                <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold px-3 py-1 rounded-full ${step.badgeClass}">${step.layer}</span>
+                    <span class="text-xs font-mono text-slate-400">PDU: <strong class="text-white">${step.pdu}</strong></span>
+                </div>
+                <p class="text-xs md:text-sm text-slate-200 leading-relaxed">${step.desc}</p>
+                <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs text-cyan-300 overflow-x-auto text-center">
+                    ${step.visual}
+                </div>
+            `;
+        }
+
+        setEncapsulationStep(0);
+        highlightLayer('app');
+    </script>
+</body>
+</html>
